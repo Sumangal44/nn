@@ -1,18 +1,6 @@
 import numpy as np
 import pandas as pd
 
-# ============================================================
-# KSOM
-# 4 Inputs × 4 Features
-# 2 Clusters
-# Weight Matrix = 2 × 4
-# ============================================================
-
-
-# ------------------------------------------------------------
-# 1. INPUT DATA
-# ------------------------------------------------------------
-
 X = np.array([
     [1, 0, 1, 0],   # 1010
     [1, 0, 0, 0],   # 1000
@@ -21,10 +9,6 @@ X = np.array([
 ], dtype=float)
 
 
-# ------------------------------------------------------------
-# 2. INITIAL WEIGHTS
-# ------------------------------------------------------------
-
 W = np.array([
     [0.3, 0.5, 0.7, 0.2],   # Cluster 1
     [0.6, 0.5, 0.4, 0.2]    # Cluster 2
@@ -32,25 +16,16 @@ W = np.array([
 initial_weights = W.copy()
 
 
-# ------------------------------------------------------------
-# 3. PARAMETERS
-# ------------------------------------------------------------
 
-learning_rate = 0.3   # FIXED
+learning_rate = 0.6  
 epsilon = 0.0001
 max_iterations = 100
 
 
-# ------------------------------------------------------------
-# 4. STORE RESULTS
-# ------------------------------------------------------------
 
 results = []
 
 
-# ============================================================
-# 5. KSOM TRAINING
-# ============================================================
 
 for iteration in range(1, max_iterations + 1):
 
@@ -62,55 +37,30 @@ for iteration in range(1, max_iterations + 1):
 
     for input_no, x in enumerate(X, start=1):
 
-        # --------------------------------------------
-        # Euclidean distance
-        # --------------------------------------------
-
-        distance_1 = np.sqrt(
+        d1 = np.sqrt(
             np.sum((x - W[0]) ** 2)
         )
-
-        distance_2 = np.sqrt(
+        d2 = np.sqrt(
             np.sum((x - W[1]) ** 2)
         )
 
-        # --------------------------------------------
-        # Find winner
-        # --------------------------------------------
-
-        if distance_1 < distance_2:
+        if d1 < d2:
             winner = 0
         else:
             winner = 1
 
-        # --------------------------------------------
-        # Save old weight
-        # --------------------------------------------
-
         old_weight = W[winner].copy()
-
-        # --------------------------------------------
-        # Update winning weight vector
-        #
-        # Wnew = Wold + α(X - Wold)
-        # --------------------------------------------
 
         W[winner] = (
             W[winner]
             + learning_rate * (x - W[winner])
         )
 
-        # --------------------------------------------
-        # Weight change
-        # --------------------------------------------
 
         change = np.max(
             np.abs(W[winner] - old_weight)
         )
 
-        # --------------------------------------------
-        # Save result
-        # --------------------------------------------
 
         results.append({
             "Iteration": iteration,
@@ -119,8 +69,8 @@ for iteration in range(1, max_iterations + 1):
                 str(int(v)) for v in x
             ),
 
-            "Distance_C1": distance_1,
-            "Distance_C2": distance_2,
+            "Distance_C1": d1,
+            "Distance_C2": d2,
 
             "Winner": winner + 1,
 
@@ -171,15 +121,15 @@ clusters = []
 
 for input_no, x in enumerate(X, start=1):
 
-    distance_1 = np.sqrt(
+    d1 = np.sqrt(
         np.sum((x - W[0]) ** 2)
     )
 
-    distance_2 = np.sqrt(
+    d2 = np.sqrt(
         np.sum((x - W[1]) ** 2)
     )
 
-    if distance_1 < distance_2:
+    if d1 < d2:
         cluster ="y1"
     else:
         cluster = "y2"
@@ -189,55 +139,13 @@ for input_no, x in enumerate(X, start=1):
         "Vector": "".join(
             str(int(v)) for v in x
         ),
-        "Distance_C1": distance_1,
-        "Distance_C2": distance_2,
+        "Distance_C1": d1,
+        "Distance_C2": d2,
         "Cluster": cluster
     })
 
 
 cluster_df = pd.DataFrame(clusters)
-
-
-# ============================================================
-# 9. SAVE TO EXCEL
-# ============================================================
-
-with pd.ExcelWriter(
-    "KSOM3_Result.xlsx",
-    engine="openpyxl"
-) as writer:
-
-    # Input data
-    pd.DataFrame(
-        X.astype(int),
-        columns=["X1", "X2", "X3", "X4"]
-    ).to_excel(
-        writer,
-        sheet_name="Input Data",
-        index=False
-    )
-
-    # Iterations
-    pd.DataFrame(
-        results
-    ).to_excel(
-        writer,
-        sheet_name="Iterations",
-        index=False
-    )
-
-    # Final weights
-    final_weights.to_excel(
-        writer,
-        sheet_name="Final Weights"
-    )
-
-    # Cluster result
-    cluster_df.to_excel(
-        writer,
-        sheet_name="Clusters",
-        index=False
-    )
 
 
 # ============================================================
