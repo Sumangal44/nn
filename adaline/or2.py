@@ -13,7 +13,7 @@ epoch = 10
 
 # Training
 for i in range(epoch):
-    mse = 0
+    lse = 0
 
     for j in range(len(X)):
         net = np.dot(X[j], w) + b
@@ -22,12 +22,11 @@ for i in range(epoch):
         w += lr * error * X[j]
         b += lr * error
 
-        mse += error ** 2
+        lse += error ** 2
 
-    mse = mse / len(X)
-    print("Epoch:", i+1, "MSE:", mse)
+    print("Epoch:", i+1, "LSE:", lse)
 
-    if mse < 2:
+    if lse < 2:
         print("Training Stopped")
         break
 
